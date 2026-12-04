@@ -2,40 +2,41 @@
 
 Static website for Bridgepoint Contracting LLC (bridgepointcontracting.com).
 
-- `site/` is the finished website. This is the folder Cloudflare serves.
-- `src/` holds the generator. Edit `src/build.py` (company facts, page text) or `src/style.css`, then run `python3 src/build.py` to rebuild `site/`. Commit both folders.
+- `site/` is the finished website. This is the folder GitHub Pages serves.
+- `src/` holds the generator. Edit `src/build.py` (company facts, page text), `src/style.css`, or drop images in `src/images/`, then run `python3 src/build.py` to rebuild `site/`. Commit all folders.
 
-## Deploy on Cloudflare Pages
+Requires **Python 3.12 or newer** (the generator uses modern f-string syntax).
 
-These steps follow Cloudflare's docs as of December 2026:
-[Git integration guide](https://developers.cloudflare.com/pages/get-started/git-integration/) and
-[Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+## Edit and rebuild
 
-### 1. Create the Pages project
+```
+python3 src/build.py            # writes ../site/ (the deployable site)
+python3 src/build.py --preview  # writes ../preview/ (no document wrapper)
+```
 
-1. In the Cloudflare dashboard, go to **Workers & Pages**.
-2. Select **Create application**.
-3. At the bottom of the page, select the link to continue to Pages (**Get started** or **Continue to Pages**).
-4. Select **Import an existing Git repository**, then **GitHub**. Sign in to GitHub if asked, and give Cloudflare access to this repository.
-5. Select the `bridgepoint` repository, then **Begin setup**.
-6. Under **Set up builds and deployments**, enter:
-   - Production branch: `main`
-   - Framework preset: `None`
-   - Build command: leave blank
-   - Build output directory: `site`
-7. Select **Save and Deploy**. When it finishes, the site is live at a `*.pages.dev` address.
+`build.py` also copies everything in `src/images/` into `site/images/`, so founder photos and other assets stay in the build on every run.
 
-Every push to `main` redeploys the site automatically.
+## Deploy on GitHub Pages
 
-### 2. Point bridgepointcontracting.com at it
+The site is hosted on **GitHub Pages** (not Cloudflare). A GitHub Actions workflow publishes the `site/` folder automatically.
 
-An apex domain (no `www`) only works on Pages if the domain is a zone in the same Cloudflare account, with its nameservers pointed to Cloudflare.
+- Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It runs on every push to `main`, uploads `site/` as the Pages artifact, and deploys it.
+- Pages is configured in **Settings → Pages** with source **GitHub Actions**.
+- The repo is **public** (GitHub Pages requires this on the Free plan).
+- The workflow writes a `CNAME` file into each deploy so the custom domain survives rebuilds.
 
-1. If the domain is not in Cloudflare yet, add it to your Cloudflare account and change the nameservers at your registrar to the two Cloudflare gives you ([full setup guide](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)).
-2. Go to **Workers & Pages**, open the project, then **Custom domains** > **Set up a custom domain**.
-3. Enter `bridgepointcontracting.com` and select **Continue**. Cloudflare adds the DNS record for you.
-4. Repeat for `www.bridgepointcontracting.com` if you want `www` to work too.
+**To publish a change:** edit `src/`, run `python3 src/build.py`, commit `site/` + `src/`, and push to `main`. The site redeploys on its own. The default address is `https://chrishsmith.github.io/bridgepoint/`.
 
-Do not add the DNS record by hand before step 2. Cloudflare's docs warn that this causes a 522 error.
+## Custom domain (bridgepointcontracting.com)
 
-To send `www` visitors to the bare domain instead, follow [Redirecting www to domain apex](https://developers.cloudflare.com/pages/how-to/www-redirect/).
+The domain's DNS is managed in **Squarespace**. The records that point it at GitHub Pages:
+
+| Type | Host | Value |
+|------|------|-------|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `chrishsmith.github.io` |
+
+The custom domain is set on the repo (**Settings → Pages → Custom domain** = `bridgepointcontracting.com`) with **Enforce HTTPS** on. `www` redirects to the bare domain. GitHub issues the TLS certificate automatically once DNS resolves.
