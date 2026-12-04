@@ -196,7 +196,7 @@ PAGES["index.html"] = ("Bridgepoint Contracting", "Home", f"""
 </div></section>
 
 <section class="section"><div class="wrap split">
-  <div class="monogram" aria-hidden="true">CS</div>
+  <img class="founder-photo" src="images/christian-smith.webp" alt="Christian Smith, founder and principal engineer of Bridgepoint Contracting" width="1254" height="1254">
   <div class="stack">
     <span class="eyebrow">Founder-led</span><h2>Work done by the engineer you talk to</h2>
     <p>Bridgepoint is led by {FACTS['founder']}, a mechanical and manufacturing engineer. When you contract with Bridgepoint, the person who scopes the work is the person who does it.</p>
