@@ -241,7 +241,7 @@ PAGES["leadership.html"] = ("Founder | Bridgepoint Contracting", "Founder", page
     "Founder", FACTS["founder"],
     "Founder and principal engineer, Bridgepoint Contracting.") + f"""
 <section class="section"><div class="wrap split">
-  <div class="stack"><div class="monogram" aria-hidden="true">CS</div>
+  <div class="stack"><img class="founder-photo" src="images/christian-smith.webp" alt="Christian Smith, founder and principal engineer of Bridgepoint Contracting" width="1254" height="1254">
     <dl class="titleblock"><div class="wide"><dt>Discipline</dt><dd>Mechanical &amp; manufacturing engineering</dd></div>
       <div><dt>Focus</dt><dd>Design, BOMs, process</dd></div><div><dt>Based in</dt><dd>Highland, UT</dd></div></dl></div>
   <div class="stack-lg">
@@ -399,3 +399,14 @@ for name, (title, _label, body) in PAGES.items():
     (OUT / name).write_text(render(name, title, body))
 (OUT / "style.css").write_text((HERE / "style.css").read_text())
 print("wrote", len(PAGES), "pages to", OUT)
+
+
+# Copy static image assets (founder photo, etc.) into the output site.
+import shutil
+IMAGES_SRC = HERE / "images"
+if IMAGES_SRC.exists():
+    for _img in IMAGES_SRC.rglob("*"):
+        if _img.is_file():
+            _dest = OUT / "images" / _img.relative_to(IMAGES_SRC)
+            _dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(_img, _dest)
